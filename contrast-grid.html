@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APCA + WCAG Contrast Swatches</title>
+  <style>
+    :root {
+      --cell: 214px;
+      --gap: 7px;
+      --radius: 14px;
+      --swatch-min-height: 260px;
+      --slab-height: 92px;
+      --font: "Space Grotesk", "Avenir Next", "Segoe UI", "Trebuchet MS", sans-serif;
+      --panel-bg: #f2f4f7;
+      --panel-fg: #111827;
+      --ok: #3bd17a;
+      --warn: #f3b34d;
+      --bad: #ff6b6b;
+    }
+
+    body {
+      margin: 20px;
+      font-family: var(--font);
+      background: #0f1729;
+      color: #e8ecf3;
+    }
+
+    h1 { margin: 0 0 10px; font-size: 1.2rem; }
+    p { margin: 0 0 16px; opacity: 0.9; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(26, 34, 56, 0.82);
+      border: 1px solid #314264;
+    }
+
+    .apca-ref {
+      margin: 0 0 18px;
+      border: 1px solid #2f4469;
+      border-radius: 14px;
+      background: #eef2f6;
+      color: #0f1729;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .apca-ref h2 {
+      margin: 0;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+
+    .apca-ref p {
+      margin: 2px 0 12px;
+      text-align: center;
+      color: #334155;
+      font-size: 0.95rem;
+      opacity: 1;
+    }
+
+    .apca-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 720px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .apca-table th,
+    .apca-table td {
+      border: 1px solid #7b8ba3;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .apca-table th {
+      background: #d6dde6;
+      font-weight: 700;
+    }
+
+    .apca-table tbody th {
+      background: #e3e9f0;
+      width: 78px;
+    }
+
+    .apca-table td {
+      background: #d8efe1;
+    }
+
+    .apca-table td.na {
+      background: #ebeff4;
+      color: #1f2937;
+    }
+
+    .section {
+      margin: 22px 0 30px;
+      border: 1px solid #2f4469;
+      border-radius: 16px;
+      padding: 12px;
+      background: #101b30;
+      box-shadow: 0 8px 24px rgba(2, 8, 18, 0.25);
+    }
+
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: #cfe0ff;
+    }
+
+    .grid {
+      display: grid;
+      gap: var(--gap);
+      overflow: auto;
+      padding-bottom: 4px;
+    }
+
+    .head, .rowhead, .swatch {
+      width: var(--cell);
+      min-height: var(--cell);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    .head, .rowhead {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      text-align: center;
+      padding: 6px;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .corner {
+      background: #1a2238;
+      border: 1px solid #2b3653;
+      min-height: 54px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: #b7c3df;
+    }
+
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-height: var(--swatch-min-height);
+      overflow: hidden;
+      border-width: 2px;
+      background: #0f1728;
+      cursor: default;
+    }
+
+    .swatch:focus-visible {
+      outline: 2px solid #7dd3fc;
+      outline-offset: 2px;
+    }
+
+    .swatch-slab {
+      min-height: var(--slab-height);
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: 12px;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .label {
+      flex: 1;
+      width: 100%;
+      background: var(--panel-bg);
+      color: var(--panel-fg);
+      border-top: 1px solid rgba(17, 24, 39, 0.18);
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.3;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .label-top {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .pair {
+      font-weight: 700;
+      color: #2a3345;
+      letter-spacing: 0.01em;
+      text-wrap: balance;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr;
+      font-variant-numeric: tabular-nums;
+      color: #4a5568;
+      font-size: 11px;
+      gap: 2px;
+    }
+
+    .apca-mini {
+      margin-top: 8px;
+      border-top: 1px solid rgba(17, 24, 39, 0.14);
+      padding-top: 8px;
+    }
+
+    .apca-mini-title {
+      font-size: 10px;
+      color: #4b5563;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .apca-mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10px;
+      line-height: 1.1;
+    }
+
+    .apca-mini-table th,
+    .apca-mini-table td {
+      border: 1px solid #c8d1dd;
+      text-align: center;
+      padding: 3px;
+    }
+
+    .apca-mini-table th {
+      background: #e6ebf2;
+      color: #374151;
+      font-weight: 700;
+    }
+
+    .apca-mini-table td.pass {
+      background: #d9f6e5;
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .apca-mini-table td.fail {
+      background: #ffe1e1;
+      color: #991b1b;
+      font-weight: 700;
+    }
+
+    .apca-mini-table td.na {
+      background: #edf1f6;
+      color: #6b7280;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 3px 8px;
+      border: 1px solid transparent;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .swatch.ok {
+      border-color: color-mix(in srgb, var(--ok) 78%, black 22%);
+    }
+
+    .swatch.warn {
+      border-color: color-mix(in srgb, var(--warn) 82%, black 18%);
+    }
+
+    .swatch.bad {
+      border-color: color-mix(in srgb, var(--bad) 80%, black 20%);
+    }
+
+    .status-chip.ok {
+      background: rgba(59, 209, 122, 0.2);
+      border-color: rgba(32, 156, 88, 0.55);
+      color: #0f5b32;
+    }
+
+    .status-chip.warn {
+      background: rgba(243, 179, 77, 0.23);
+      border-color: rgba(184, 120, 17, 0.5);
+      color: #7a4b05;
+    }
+
+    .status-chip.bad {
+      background: rgba(255, 107, 107, 0.2);
+      border-color: rgba(186, 53, 53, 0.5);
+      color: #7a1c1c;
+    }
+
+    @media (max-width: 900px) {
+      :root {
+        --cell: 184px;
+        --gap: 9px;
+        --swatch-min-height: 250px;
+      }
+
+      body {
+        margin: 12px;
+      }
+
+      .section {
+        padding: 10px;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      :root {
+        --cell: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>APCA Lc + WCAG Contrast Swatches</h1>
+  <p>Rows = text tokens, columns = background tokens. Showing requested subsets only. Each cell shows <strong>Lc</strong> and <strong>WCAG ratio</strong>.</p>
+
+  <div class="legend">
+    <div class="chip">Green: WCAG ≥ 4.5 (normal text)</div>
+    <div class="chip">Yellow: WCAG 3.0 to 4.49 (large text only)</div>
+    <div class="chip">Red: WCAG &lt; 3.0</div>
+    <div class="chip">APCA is shown per swatch as size/weight grid</div>
+  </div>
+
+  <section class="apca-ref" id="apca-reference"></section>
+
+  <div id="app"></div>
+
+  <script type="module">
+    import { APCAcontrast, sRGBtoY } from "https://cdn.jsdelivr.net/npm/apca-w3@0.1.9/+esm";
+
+    const tokenPalettes = [
+      {
+        name: "neutral",
+        backgrounds: {
+          "bg-dark": "#1D2939",
+          "bg-dark-strong": "#0F1729",
+          "bg-primary": "#FFFFFF",
+          "bg-secondary": "#F9FAFB",
+          "bg-ternary": "#F3F4F6"
+        },
+        texts: {
+          "text-white": "#FFFFFF",
+          "text-black": "#0F1729",
+          "text-body-subtle": "#6A7282",
+          "text-body": "#495565",
+          "text-heading": "#0F1729"
+        }
+      },
+      {
+        name: "brand",
+        backgrounds: {
+          "bg-brand-softer": "#EFF8FF",
+          "bg-brand-soft": "#DAEFFF",
+          "bg-brand-medium": "#BEE4FF",
+          "bg-brand": "#1A68DB",
+          "bg-brand-strong": "#1C54B1"
+        },
+        texts: {
+          "text-brand-subtle": "#BEE4FF",
+          "text-brand": "#1A68DB",
+          "text-brand-strong": "#1C498C"
+        }
+      },
+      {
+        name: "danger",
+        backgrounds: {
+          "bg-danger-soft": "#FDE3E3",
+          "bg-danger-medium": "#FCCCCC",
+          "bg-danger": "#B22323",
+          "bg-danger-strong": "#932121"
+        },
+        texts: {
+          "text-danger": "#B22323",
+          "text-danger-strong": "#7B2121"
+        }
+      },
+      {
+        name: "warning",
+        backgrounds: {
+          "bg-warning-soft": "#F9F3C8",
+          "bg-warning-medium": "#F5E593",
+          "bg-warning": "#9C6D00",
+          "bg-warning-strong": "#BB7E13"
+        },
+        texts: {
+          "text-warning": "#9C6D00",
+          "text-warning-strong": "#BB7E13"
+        }
+      },
+      {
+        name: "success",
+        backgrounds: {
+          "bg-success-soft": "#E2F6E2",
+          "bg-success-medium": "#C6ECC7",
+          "bg-success": "#296C2C",
+          "bg-success-strong": "#255628"
+        },
+        texts: {
+          "text-success": "#296C2C",
+          "text-success-2": "#204723"
+        }
+      }
+    ];
+
+    const app = document.getElementById("app");
+    const apcaReference = document.getElementById("apca-reference");
+
+    const apcaFontGrid = {
+      weights: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+      rows: [
+        { size: "12px", values: ["Ø", "Ø", "Ø", "Ø", "Ø", "Ø", "Ø", "Ø", "Ø"] },
+        { size: "14px", values: ["Ø", "Ø", "Ø", "100<sup>B</sup>", "100<sup>B</sup>", "90<sup>B</sup>", "75<sup>B</sup>", "Ø", "Ø"] },
+        { size: "15px", values: ["Ø", "Ø", "Ø", "100<sup>B</sup>", "90<sup>B</sup>", "75<sup>B</sup>", "70<sup>+15</sup>", "Ø", "Ø"] },
+        { size: "16px", values: ["Ø", "Ø", "Ø", "90<sup>B</sup>", "75<sup>B</sup>", "70<sup>+15</sup>", "60<sup>+15</sup>", "60", "Ø"] },
+        { size: "18px", values: ["Ø", "Ø", "100<sup>B</sup>", "75<sup>B</sup>", "70<sup>+15</sup>", "60<sup>+15</sup>", "55<sup>+15</sup>", "55", "55"] },
+        { size: "21px", values: ["Ø", "Ø", "90<sup>B</sup>", "70<sup>B</sup>", "60<sup>+15</sup>", "55<sup>+15</sup>", "50<sup>+15</sup>", "50", "50"] },
+        { size: "24px", values: ["Ø", "Ø", "75<sup>B</sup>", "60<sup>+15</sup>", "55<sup>+15</sup>", "50<sup>+15</sup>", "45<sup>+15</sup>", "45", "45"] },
+        { size: "28px", values: ["Ø", "100", "70<sup>+15</sup>", "55<sup>+15</sup>", "50<sup>+15</sup>", "45<sup>+15</sup>", "43<sup>+15</sup>", "43", "43"] },
+        { size: "32px", values: ["Ø", "90", "65<sup>+15</sup>", "50<sup>+15</sup>", "45<sup>+15</sup>", "43<sup>+15</sup>", "40<sup>+15</sup>", "40", "40"] },
+        { size: "36px", values: ["Ø", "75", "60<sup>+15</sup>", "45<sup>+15</sup>", "43<sup>+15</sup>", "40<sup>+15</sup>", "38<sup>+15</sup>", "38", "38"] },
+        { size: "42px", values: ["100", "70", "55", "43", "40", "38", "35", "35", "35"] },
+        { size: "48px", values: ["90", "60", "50", "40", "38", "35", "33", "33", "33"] },
+        { size: "60px", values: ["75", "55", "45", "38", "35", "33", "30", "30", "30"] },
+        { size: "72px", values: ["60", "50", "40", "35", "33", "30", "30", "30", "30"] },
+        { size: "96px", values: ["50", "45", "35", "33", "30", "30", "30", "30", "30"] }
+      ]
+    };
+
+    const typographyScale = {
+      sizes: [
+        { token: "text-sm", px: "12px" },
+        { token: "text-base", px: "14px" },
+        { token: "text-lg", px: "16px" },
+        { token: "text-xl", px: "24px" },
+        { token: "text-2xl", px: "30px" },
+        { token: "text-3xl", px: "36px" }
+      ],
+      weights: [
+        { token: "font-normal", value: "400", label: "Regular" },
+        { token: "font-medium", value: "500", label: "Medium" },
+        { token: "font-semibold", value: "600", label: "Semibold" },
+        { token: "font-bold", value: "700", label: "Bold" }
+      ]
+    };
+
+    function renderApcaReferenceTable() {
+      const headerCells = typographyScale.weights
+        .map(({ token, value }) => `<th>${token}<br><small>${value}</small></th>`)
+        .join("");
+
+      const bodyRows = typographyScale.sizes
+        .map(({ token, px }) => {
+          const cells = typographyScale.weights
+            .map(({ value }) => {
+              const apcaValue = getInterpolatedApcaThreshold(px, value);
+              return `<td class="${apcaValue == null ? "na" : ""}">${apcaValue ?? "Ø"}</td>`;
+            })
+            .join("");
+          return `<tr><th>${token}<br><small>${px}</small></th>${cells}</tr>`;
+        })
+        .join("");
+
+      apcaReference.innerHTML = `
+        <h2>APCA Font to Contrast Table</h2>
+        <p>Using your font tokens (rows = font-size, columns = font-weight) in L<sub>c</sub> (Lightness Contrast)</p>
+        <table class="apca-table" aria-label="APCA font size and weight contrast guidance">
+          <thead>
+            <tr>
+              <th>Font</th>
+              ${headerCells}
+            </tr>
+          </thead>
+          <tbody>
+            ${bodyRows}
+          </tbody>
+        </table>
+      `;
+    }
+
+    const hexToRgb = (hex) => {
+      const h = hex.replace("#", "");
+      const n = parseInt(h, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    };
+
+    const srgbToLin = (v) => {
+      v /= 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    };
+
+    const relativeLuminance = ([r, g, b]) =>
+      0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b);
+
+    const wcagContrast = (fgHex, bgHex) => {
+      const L1 = relativeLuminance(hexToRgb(fgHex));
+      const L2 = relativeLuminance(hexToRgb(bgHex));
+      const light = Math.max(L1, L2);
+      const dark = Math.min(L1, L2);
+      return (light + 0.05) / (dark + 0.05);
+    };
+
+    const apcaLc = (fgHex, bgHex) => {
+      const fgY = sRGBtoY(hexToRgb(fgHex));
+      const bgY = sRGBtoY(hexToRgb(bgHex));
+      return APCAcontrast(fgY, bgY);
+    };
+
+    const isLight = (hex) => relativeLuminance(hexToRgb(hex)) > 0.45;
+
+    const classify = (wcag) => {
+      if (wcag >= 4.5) return "ok";
+      if (wcag >= 3) return "warn";
+      return "bad";
+    };
+
+    const statusLabel = {
+      ok: "AA",
+      warn: "Large",
+      bad: "Fail"
+    };
+
+    const apcaMiniSizes = typographyScale.sizes.map((size) => size.px);
+    const apcaMiniWeights = typographyScale.weights.map((weight) => weight.value);
+
+    const apcaLookup = new Map();
+    apcaFontGrid.rows.forEach(({ size, values }) => {
+      values.forEach((value, idx) => {
+        const weight = apcaFontGrid.weights[idx];
+        const threshold = value === "Ø" ? null : Number((value.match(/^\d+/) || [])[0]);
+        apcaLookup.set(`${size}|${weight}`, threshold ?? null);
+      });
+    });
+
+    const getInterpolatedApcaThreshold = (sizePx, weight) => {
+      const targetSize = Number(sizePx.replace("px", ""));
+      const points = apcaFontGrid.rows
+        .map((row) => ({
+          size: Number(row.size.replace("px", "")),
+          threshold: apcaLookup.get(`${row.size}|${weight}`)
+        }))
+        .filter((p) => Number.isFinite(p.threshold));
+
+      if (points.length === 0) return null;
+
+      const exact = points.find((p) => p.size === targetSize);
+      if (exact) return exact.threshold;
+
+      if (targetSize < points[0].size) {
+        const p1 = points[0];
+        const p2 = points[1] || points[0];
+        const slope = (p2.threshold - p1.threshold) / (p2.size - p1.size || 1);
+        return Math.max(0, Math.round(p1.threshold + slope * (targetSize - p1.size)));
+      }
+
+      if (targetSize > points[points.length - 1].size) {
+        const p2 = points[points.length - 1];
+        const p1 = points[points.length - 2] || points[points.length - 1];
+        const slope = (p2.threshold - p1.threshold) / (p2.size - p1.size || 1);
+        return Math.max(0, Math.round(p2.threshold + slope * (targetSize - p2.size)));
+      }
+
+      for (let i = 0; i < points.length - 1; i++) {
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        if (targetSize > p1.size && targetSize < p2.size) {
+          const t = (targetSize - p1.size) / (p2.size - p1.size);
+          return Math.round(p1.threshold + t * (p2.threshold - p1.threshold));
+        }
+      }
+
+      return null;
+    };
+
+    const renderMiniApcaGrid = (lc) => {
+      const absLc = Math.abs(lc);
+      const header = apcaMiniWeights.map((w) => `<th>${w}</th>`).join("");
+      const rows = apcaMiniSizes
+        .map((size) => {
+          const cells = apcaMiniWeights
+            .map((weight) => {
+              const threshold = getInterpolatedApcaThreshold(size, weight);
+              if (threshold == null) return `<td class="na">Ø</td>`;
+              const pass = absLc >= threshold;
+              return `<td class="${pass ? "pass" : "fail"}" title="Need Lc ${threshold}">${pass ? "✓" : "×"}</td>`;
+            })
+            .join("");
+          return `<tr><th>${size.replace("px", "")}</th>${cells}</tr>`;
+        })
+        .join("");
+
+      return `
+        <div class="apca-mini">
+          <div class="apca-mini-title">APCA size/weight</div>
+          <table class="apca-mini-table" aria-label="APCA suitability grid">
+            <thead><tr><th>px</th>${header}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    };
+
+    const byName = Object.fromEntries(tokenPalettes.map((p) => [p.name, p]));
+    const allBackgrounds = Object.assign({}, ...tokenPalettes.map((p) => p.backgrounds));
+    const allTexts = Object.assign({}, ...tokenPalettes.map((p) => p.texts));
+
+    const neutralBackgrounds = byName.neutral.backgrounds;
+    const neutralTexts = byName.neutral.texts;
+
+    const whiteText = {
+      "text-white": neutralTexts["text-white"]
+    };
+
+    const baseBackgrounds = Object.fromEntries(
+      Object.entries(allBackgrounds).filter(([token]) =>
+        /^bg-(brand|danger|success)$/.test(token)
+      )
+    );
+
+    const nonStrongColorTexts = Object.fromEntries(
+      Object.entries(allTexts).filter(([token]) =>
+        /^text-(brand|danger|success)(-|$)/.test(token) && !token.includes("strong")
+      )
+    );
+
+    const requestedSections = [
+      {
+        name: "neutral texts on neutral backgrounds",
+        backgrounds: neutralBackgrounds,
+        texts: neutralTexts
+      },
+      {
+        name: "white text on base backgrounds",
+        backgrounds: baseBackgrounds,
+        texts: whiteText
+      },
+      {
+        name: "non-strong color texts on neutral backgrounds",
+        backgrounds: neutralBackgrounds,
+        texts: nonStrongColorTexts
+      }
+    ];
+
+    const formatToken = (name) =>
+      name
+        .replace(/^bg-/, "")
+        .replace(/^text-/, "")
+        .replace(/-/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    function renderPalette(name, backgrounds, texts) {
+      const bgEntries = Object.entries(backgrounds);
+      const textEntries = Object.entries(texts);
+
+      const section = document.createElement("section");
+      section.className = "section";
+
+      const title = document.createElement("h2");
+      title.textContent = name;
+      section.appendChild(title);
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      grid.style.gridTemplateColumns = `repeat(${bgEntries.length + 1}, var(--cell))`;
+
+      const corner = document.createElement("div");
+      corner.className = "corner";
+      corner.textContent = "Text token / BG token";
+      grid.appendChild(corner);
+
+      for (const [bgToken, bg] of bgEntries) {
+        const h = document.createElement("div");
+        h.className = "head";
+        h.style.background = bg;
+        h.style.color = isLight(bg) ? "#0f1729" : "#f8fbff";
+        h.textContent = formatToken(bgToken);
+        grid.appendChild(h);
+      }
+
+      for (const [textToken, fg] of textEntries) {
+
+        const rh = document.createElement("div");
+        rh.className = "rowhead";
+        rh.style.background = fg;
+        rh.style.color = isLight(fg) ? "#0f1729" : "#f8fbff";
+        rh.textContent = formatToken(textToken);
+        grid.appendChild(rh);
+
+        for (const [bgToken, bg] of bgEntries) {
+          const lc = apcaLc(fg, bg);
+          const wcag = wcagContrast(fg, bg);
+          const status = classify(wcag);
+
+          const sw = document.createElement("div");
+          sw.className = `swatch ${status}`;
+          sw.tabIndex = 0;
+          sw.setAttribute("aria-label", `${textToken} on ${bgToken}. Lc ${Math.round(lc)}. WCAG ${wcag.toFixed(2)}. ${statusLabel[status]} contrast state.`);
+
+          const slab = document.createElement("div");
+          slab.className = "swatch-slab";
+          slab.style.background = bg;
+          slab.style.color = fg;
+          slab.textContent = "Aa";
+
+          const label = document.createElement("div");
+          label.className = "label";
+          label.innerHTML = `
+            <div class="label-top">
+              <div class="pair">${formatToken(textToken)} on ${formatToken(bgToken)}</div>
+              <span class="status-chip ${status}">${statusLabel[status]}</span>
+            </div>
+            <div class="metrics">
+              <span>Lc ${Math.round(lc)}</span>
+              <span>WCAG ${wcag.toFixed(2)}</span>
+            </div>
+            ${renderMiniApcaGrid(lc)}
+          `;
+          sw.appendChild(slab);
+          sw.appendChild(label);
+          grid.appendChild(sw);
+        }
+      }
+
+      section.appendChild(grid);
+      app.appendChild(section);
+    }
+
+    renderApcaReferenceTable();
+    requestedSections.forEach(({ name, backgrounds, texts }) => renderPalette(name, backgrounds, texts));
+  </script>
+</body>
+</html>
